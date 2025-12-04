@@ -1,0 +1,35 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read access to all documents
+    match /{document=**} {
+      allow read: if true;
+    }
+    
+    // Allow authenticated users to write to leaderboard entries
+    match /leaderboards/{challengeId}/daily/{dateStr}/entries/{uid} {
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    
+    // Allow authenticated users to write to user stats
+    match /userStats/{uid} {
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    
+    // Allow authenticated users to write to their own user document
+    match /users/{uid} {
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    
+    // Allow authenticated users to write to their own stats subcollection
+    match /users/{uid}/stats/{challengeId} {
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    
+    // Deny all other writes
+    match /{document=**} {
+      allow write: if false;
+    }
+  }
+} 
